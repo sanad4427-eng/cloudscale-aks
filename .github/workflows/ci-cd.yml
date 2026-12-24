@@ -1,0 +1,101 @@
+name: CI/CD
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: cloudscale-app
+  ACR_NAME: cloudscalesanadzubair
+  RESOURCE_GROUP: sanad-zubair-final-rg
+  CLUSTER_NAME: sanad-zubair-aks
+
+jobs:
+  # Part 1: runs on every push, on any branch
+  build-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -t "$IMAGE_NAME:test" app
+
+      - name: Start the container
+        run: docker run -d --name web -p 8080:80 "$IMAGE_NAME:test"
+
+      - name: Test the page and the health endpoint
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/health
+          curl --fail --silent --show-error http://localhost:8080/ | grep "CloudScale"
+
+  # Part 2: runs only on push to main
+  push:
+    name: Push to ACR
+    needs: build-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push the image
+        run: |
+          az acr login --name "$ACR_NAME"
+          IMAGE="$ACR_NAME.azurecr.io/$IMAGE_NAME"
+          docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" app
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+  # Waits for the manual approval of the production environment
+  deploy:
+    name: Deploy to AKS
+    needs: push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Connect to the cluster
+        run: az aks get-credentials --resource-group "$RESOURCE_GROUP" --name "$CLUSTER_NAME"
+
+      - name: Deploy the new image
+        run: |
+          sed -i -E "s|(image: .*/$IMAGE_NAME)(:[^[:space:]]*)?|\1:$GITHUB_SHA|" k8s/deployment.yaml
+          grep "image:" k8s/deployment.yaml
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/cloudscale-app --timeout=180s
+
+      - name: Show the website address
+        run: |
+          for i in $(seq 1 30); do
+            IP=$(kubectl get service cloudscale-service -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+            [ -n "$IP" ] && break
+            sleep 10
+          done
+          kubectl get pods,service
+          [ -n "$IP" ] || { echo "No public IP yet"; exit 1; }
+          curl --fail --silent --show-error --output /dev/null --retry 10 --retry-delay 5 --retry-all-errors "http://$IP/"
+          echo "Website: http://$IP" | tee -a "$GITHUB_STEP_SUMMARY"
