@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+  </defs>
+  <style>
+    .t{font-size:16px;font-weight:bold;fill:#0f172a;text-anchor:middle}
+    .s{font-size:13px;fill:#334155;text-anchor:middle}
+    .g{font-size:15px;font-weight:bold}
+    .l{font-size:13px;fill:#334155}
+    .a{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a)}
+  </style>
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="250" y="25" width="920" height="185" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="270" y="52" class="g" fill="#334155">GitHub Actions: .github/workflows/ci-cd.yml</text>
+  <rect x="250" y="285" width="920" height="325" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="270" y="594" class="g" fill="#1d4ed8">Azure resource group: sanad-zubair-final-rg (Poland Central)</text>
+
+  <rect x="20" y="85" width="150" height="80" rx="8" fill="#ffffff" stroke="#334155"/>
+  <text x="95" y="120" class="t">Developer</text><text x="95" y="142" class="s">GitHub repository</text>
+
+  <rect x="270" y="85" width="195" height="80" rx="8" fill="#ffffff" stroke="#334155"/>
+  <text x="367" y="117" class="t">Build and test</text><text x="367" y="141" class="s">Docker image, every push</text>
+  <rect x="495" y="85" width="195" height="80" rx="8" fill="#ffffff" stroke="#334155"/>
+  <text x="592" y="117" class="t">Push to ACR</text><text x="592" y="141" class="s">only on main</text>
+  <rect x="720" y="85" width="195" height="80" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="817" y="117" class="t">Manual approval</text><text x="817" y="141" class="s">production environment</text>
+  <rect x="945" y="85" width="205" height="80" rx="8" fill="#ffffff" stroke="#334155"/>
+  <text x="1047" y="117" class="t">Deploy to AKS</text><text x="1047" y="141" class="s">only on main</text>
+
+  <path class="a" d="M170 125H268"/><text x="183" y="115" class="l">git push</text>
+  <path class="a" d="M465 125H493"/><path class="a" d="M690 125H718"/><path class="a" d="M915 125H943"/>
+  <path class="a" d="M592 165V343"/><text x="602" y="253" class="l">docker push</text>
+  <path class="a" d="M1047 165V333"/><text x="1057" y="253" class="l">kubectl apply</text>
+
+  <rect x="20" y="345" width="150" height="90" rx="8" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="95" y="384" class="t">Terraform</text><text x="95" y="407" class="s">terraform apply</text>
+  <path class="a" d="M170 390H248" stroke-dasharray="6 4"/><text x="183" y="379" class="l">creates</text>
+
+  <rect x="470" y="345" width="215" height="90" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="577" y="372" class="t">Azure Container</text><text x="577" y="392" class="t">Registry (ACR)</text><text x="577" y="417" class="s">cloudscalesanadzubair</text>
+
+  <rect x="800" y="335" width="350" height="155" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="975" y="361" class="t">AKS cluster: sanad-zubair-aks</text>
+  <rect x="815" y="375" width="155" height="42" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="892" y="401" class="s">Node 1</text>
+  <rect x="980" y="375" width="155" height="42" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="1057" y="401" class="s">Node 2</text>
+  <rect x="815" y="431" width="320" height="44" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="975" y="458" class="s">3 pods: cloudscale-app, checked on /health</text>
+  <path class="a" d="M685 400H798"/><text x="742" y="390" class="s">pull image</text><text x="742" y="420" class="s">AcrPull role</text>
+
+  <rect x="800" y="535" width="350" height="55" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="975" y="558" class="t">Load Balancer</text><text x="975" y="578" class="s">cloudscale-service, public IP, port 80</text>
+  <path class="a" d="M975 535V492"/>
+  <rect x="20" y="525" width="150" height="75" rx="8" fill="#ffffff" stroke="#334155"/>
+  <text x="95" y="558" class="t">User</text><text x="95" y="580" class="s">web browser</text>
+  <path class="a" d="M170 562H798"/><text x="270" y="552" class="l">HTTP request</text>
+</svg>
