@@ -152,7 +152,12 @@ The workflow is in `.github/workflows/ci-cd.yml` and has 3 jobs. Each job starts
 
 ### Build and test
 
-_To be completed in #9._
+1. Builds the Docker image from `app/`.
+2. Starts a container from this image.
+3. Opens `/health` and checks that the status is `200`.
+4. Opens the page and checks that it shows our names.
+
+If one of these steps fails, the job fails and the next jobs do not start. A broken image never reaches ACR.
 
 ### Push to ACR
 
