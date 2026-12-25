@@ -113,7 +113,32 @@ The brief asks for `Standard_B2s`. This size is not available in the regions we 
 
 ## Kubernetes manifests
 
-_To be completed in #9._
+The 2 files are in `k8s/`:
+
+| File | What it creates |
+|---|---|
+| `deployment.yaml` | The Deployment `cloudscale-app`: 3 replicas (pods) of the image from ACR |
+| `service.yaml` | The Service `cloudscale-service`: type `LoadBalancer`, a public IP on port `80` that sends each visitor to one of the pods |
+
+If a pod stops, the Deployment starts a new one, so there are always 3.
+
+Kubernetes checks each pod with 2 probes. Both open `/health`:
+
+| Probe | Question | If it fails |
+|---|---|---|
+| Readiness | Can the pod receive visitors? | The Service stops sending visitors to this pod |
+| Liveness | Is the container still working? | Kubernetes restarts the container |
+
+The pipeline deploys these files automatically. To deploy them by hand while the cluster is running:
+
+```bash
+az aks get-credentials --resource-group sanad-zubair-final-rg --name sanad-zubair-aks
+kubectl apply -f k8s/
+kubectl get pods
+kubectl get service cloudscale-service
+```
+
+The last command shows the public IP of the website under `EXTERNAL-IP`.
 
 ## CI/CD pipeline
 
