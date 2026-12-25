@@ -232,4 +232,9 @@ terraform destroy
 
 ### App, Kubernetes and final deployment
 
-_To be completed in #9._
+1. Wrote the web page with our names, the `/health` endpoint and the Dockerfile.
+2. Built the image and checked the page and `/health` in a local container.
+3. Wrote the Deployment with 3 replicas and 2 probes, and the LoadBalancer Service.
+4. Tested both files on a local Kubernetes cluster: 3 pods ready and the page open through the Service.
+5. Wrote the build and test job. We also tested a broken copy of the app to be sure that the checks fail.
+6. Opened a pull request and waited until the build and test job was green.
