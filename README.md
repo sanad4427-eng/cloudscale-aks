@@ -87,3 +87,53 @@ The resource group, the registry and the cluster have the tags `Project = "Final
 ### Why the nodes are not `Standard_B2s`
 
 The brief asks for `Standard_B2s`. This size is not available in the regions we checked with our Azure for Students subscription. We used `Standard_B2als_v2`, a newer size from the same B family with the same resources: 2 vCPUs and 4 GB of RAM.
+
+## Kubernetes manifests
+
+_To be completed in #9._
+
+## CI/CD pipeline
+
+The workflow is in `.github/workflows/ci-cd.yml` and has 3 jobs. Each job starts only if the one before it succeeded.
+
+| Job | When it runs | What it does |
+|---|---|---|
+| Build and test | Every push, any branch | Builds the image, starts it and checks it |
+| Push to ACR | Push to `main` | Pushes the image to ACR |
+| Deploy to AKS | Push to `main`, after the approval | Deploys the new image to the cluster |
+
+### Build and test
+
+_To be completed in #9._
+
+### Push to ACR
+
+The job logs in to Azure, builds the image and pushes it with 2 tags: the commit ID and `latest`. The commit ID shows exactly which version of the code is inside the image.
+
+![The image in ACR with its 2 tags](screenshots/02-acr-image.png)
+
+### Manual approval
+
+The deploy job uses the `production` environment, which has a required reviewer. The workflow waits until the reviewer opens the run and clicks **Approve and deploy**. If the reviewer rejects it, nothing is deployed.
+
+![The workflow waits for the approval](screenshots/07-approval-gate.png)
+
+### Deploy to AKS
+
+1. Logs in to Azure and connects to the cluster.
+2. Puts the commit ID in `k8s/deployment.yaml` as the image tag.
+3. Runs `kubectl apply -f k8s/`.
+4. Waits until the 3 new pods are ready. If they do not start, the job fails.
+5. Opens the public IP to check the website, then shows the address in the run summary.
+
+### Authentication and GitHub Secrets
+
+| Secret | Purpose |
+|---|---|
+| `AZURE_CLIENT_ID` | The Azure identity used by GitHub Actions |
+| `AZURE_TENANT_ID` | The Azure tenant |
+| `AZURE_SUBSCRIPTION_ID` | The Azure subscription |
+
+We do not store any Azure password. Azure trusts GitHub through **OpenID Connect (OIDC)**: GitHub gives each job a short-lived token, and Azure accepts it only from the `main` branch or the `production` environment of this repository.
+
+The identity has only 2 roles: `AcrPush` on the registry and `Azure Kubernetes Service Cluster User Role` on the cluster.
