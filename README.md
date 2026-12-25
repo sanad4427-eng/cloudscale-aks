@@ -137,3 +137,27 @@ The deploy job uses the `production` environment, which has a required reviewer.
 We do not store any Azure password. Azure trusts GitHub through **OpenID Connect (OIDC)**: GitHub gives each job a short-lived token, and Azure accepts it only from the `main` branch or the `production` environment of this repository.
 
 The identity has only 2 roles: `AcrPush` on the registry and `Azure Kubernetes Service Cluster User Role` on the cluster.
+
+## Stop, start and delete
+
+The nodes cost money while the cluster is running, so we stop it when we do not need it.
+
+```bash
+# Stop
+az aks stop --resource-group sanad-zubair-final-rg --name sanad-zubair-aks
+
+# Start
+az aks start --resource-group sanad-zubair-final-rg --name sanad-zubair-aks
+
+# Check
+az aks show --resource-group sanad-zubair-final-rg --name sanad-zubair-aks --query powerState.code
+```
+
+While the cluster is stopped, build, test and push to ACR still work. The deploy job and the website do not, so nobody approves a deployment during this time.
+
+After the project discussion, we delete all the resources:
+
+```bash
+cd terraform
+terraform destroy
+```
