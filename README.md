@@ -161,3 +161,22 @@ After the project discussion, we delete all the resources:
 cd terraform
 terraform destroy
 ```
+
+## Step-by-step solution
+
+### Infrastructure and deployment
+
+1. Checked which regions and VM sizes our subscription allows.
+2. Wrote the Terraform files and checked them with `terraform fmt`, `terraform validate` and `terraform plan`.
+3. Created an Azure identity for GitHub Actions and connected it to this repository with OIDC.
+4. Saved the 3 GitHub Secrets and created the `production` environment with a required reviewer.
+5. Ran `terraform apply`: 4 resources added.
+6. Gave the GitHub identity its 2 roles on the registry and the cluster.
+7. Wrote the push and deploy jobs, and tested them with a small temporary app.
+8. Merged the pull requests to `main`. The workflow pushed the image, waited for the approval, then deployed.
+9. Checked the result: 2 nodes ready, 3 pods running and the website open on the public IP.
+10. Stopped the cluster.
+
+### App, Kubernetes and final deployment
+
+_To be completed in #9._
