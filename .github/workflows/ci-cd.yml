@@ -26,10 +26,14 @@ jobs:
       - name: Start the container
         run: docker run -d --name web -p 8080:80 "$IMAGE_NAME:test"
 
-      - name: Test the page and the health endpoint
+      - name: Test that /health returns 200
         run: |
-          curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/health
-          curl --fail --silent --show-error http://localhost:8080/ | grep "CloudScale"
+          STATUS=$(curl --silent --output /dev/null --write-out "%{http_code}" --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/health)
+          echo "Status: $STATUS"
+          test "$STATUS" = "200"
+
+      - name: Test that the page shows our names
+        run: curl --fail --silent --show-error http://localhost:8080/ | grep "Sanad and Zubair"
 
   # Part 2: runs only on push to main
   push:
