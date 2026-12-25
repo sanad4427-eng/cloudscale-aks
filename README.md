@@ -50,3 +50,40 @@ Our solution:
 ## Web app and Docker
 
 _To be completed in #9._
+
+## Terraform setup
+
+You need an Azure subscription, the Azure CLI and Terraform.
+
+```bash
+az login
+cd terraform
+terraform init
+terraform plan
+terraform apply
+```
+
+Terraform creates 4 resources:
+
+| Resource | Name | Notes |
+|---|---|---|
+| Resource group | `sanad-zubair-final-rg` | Region: `polandcentral` |
+| Container registry | `cloudscalesanadzubair` | Basic SKU, admin user disabled |
+| AKS cluster | `sanad-zubair-aks` | 2 nodes, `Standard_B2als_v2`, Free tier |
+| Role assignment | `AcrPull` | The cluster can only pull images from the registry |
+
+The resource group, the registry and the cluster have the tags `Project = "Final"` and `StudentName = "sanad-zubair"`.
+
+**How AKS pulls the image without a password:** the cluster has its own managed identity in Azure. Terraform gives this identity the `AcrPull` role on the registry, so there is no password to save in Kubernetes.
+
+**Terraform state:** the state file stays on the laptop that ran `terraform apply`. It can contain sensitive values, so `.gitignore` keeps it out of the repository.
+
+![terraform apply finished with 4 resources added](screenshots/03-terraform-apply.png)
+
+![The registry and the cluster in the Azure Portal](screenshots/08-azure-portal.png)
+
+![kubectl get nodes shows 2 nodes ready](screenshots/04-aks-nodes.png)
+
+### Why the nodes are not `Standard_B2s`
+
+The brief asks for `Standard_B2s`. This size is not available in the regions we checked with our Azure for Students subscription. We used `Standard_B2als_v2`, a newer size from the same B family with the same resources: 2 vCPUs and 4 GB of RAM.
