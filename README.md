@@ -49,7 +49,30 @@ Our solution:
 
 ## Web app and Docker
 
-_To be completed in #9._
+The app is one web page served by **nginx**. All its files are in `app/`:
+
+| File | Purpose |
+|---|---|
+| `index.html` | The web page with our message: "Hello from Sanad and Zubair" |
+| `nginx.conf` | Listens on port `80` and answers `/health` with `200` and the text `ok` |
+| `Dockerfile` | Starts from the small `nginx:alpine` image and copies the 2 files into it |
+
+To build and run the image locally, you need Docker Desktop:
+
+```bash
+docker build -t cloudscale-app app
+docker run -d --name cloudscale -p 8085:80 cloudscale-app
+```
+
+Then open http://localhost:8085 for the page and http://localhost:8085/health for the health endpoint. Port `8085` is on the laptop and port `80` is inside the container.
+
+To stop and delete the container:
+
+```bash
+docker rm -f cloudscale
+```
+
+![docker build finished successfully](screenshots/01-docker-build.png)
 
 ## Terraform setup
 
