@@ -44,6 +44,7 @@ Our solution:
 | `k8s/` | `deployment.yaml` and `service.yaml` |
 | `.github/workflows/ci-cd.yml` | CI/CD pipeline |
 | `docs/architecture.svg` | Architecture diagram |
+| `docs/Final-Report.pdf` | Final report |
 | `screenshots/` | Project screenshots |
 | `.gitignore` | Keeps the Terraform state and credentials out of Git |
 
