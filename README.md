@@ -44,12 +44,36 @@ Our solution:
 | `k8s/` | `deployment.yaml` and `service.yaml` |
 | `.github/workflows/ci-cd.yml` | CI/CD pipeline |
 | `docs/architecture.svg` | Architecture diagram |
+| `docs/Final-Report.pdf` | Final report |
 | `screenshots/` | Project screenshots |
 | `.gitignore` | Keeps the Terraform state and credentials out of Git |
 
 ## Web app and Docker
 
-_To be completed in #9._
+The app is one web page served by **nginx**. All its files are in `app/`:
+
+| File | Purpose |
+|---|---|
+| `index.html` | The web page with our message: "Hello from Sanad and Zubair" |
+| `nginx.conf` | Listens on port `80` and answers `/health` with `200` and the text `ok` |
+| `Dockerfile` | Starts from the small `nginx:alpine` image and copies the 2 files into it |
+
+To build and run the image locally, you need Docker Desktop:
+
+```bash
+docker build -t cloudscale-app app
+docker run -d --name cloudscale -p 8085:80 cloudscale-app
+```
+
+Then open http://localhost:8085 for the page and http://localhost:8085/health for the health endpoint. Port `8085` is on the laptop and port `80` is inside the container.
+
+To stop and delete the container:
+
+```bash
+docker rm -f cloudscale
+```
+
+![docker build finished successfully](screenshots/01-docker-build.png)
 
 ## Terraform setup
 
@@ -90,7 +114,32 @@ The brief asks for `Standard_B2s`. This size is not available in the regions we 
 
 ## Kubernetes manifests
 
-_To be completed in #9._
+The 2 files are in `k8s/`:
+
+| File | What it creates |
+|---|---|
+| `deployment.yaml` | The Deployment `cloudscale-app`: 3 replicas (pods) of the image from ACR |
+| `service.yaml` | The Service `cloudscale-service`: type `LoadBalancer`, a public IP on port `80` that sends each visitor to one of the pods |
+
+If a pod stops, the Deployment starts a new one, so there are always 3.
+
+Kubernetes checks each pod with 2 probes. Both open `/health`:
+
+| Probe | Question | If it fails |
+|---|---|---|
+| Readiness | Can the pod receive visitors? | The Service stops sending visitors to this pod |
+| Liveness | Is the container still working? | Kubernetes restarts the container |
+
+The pipeline deploys these files automatically. To deploy them by hand while the cluster is running:
+
+```bash
+az aks get-credentials --resource-group sanad-zubair-final-rg --name sanad-zubair-aks
+kubectl apply -f k8s/
+kubectl get pods
+kubectl get service cloudscale-service
+```
+
+The last command shows the public IP of the website under `EXTERNAL-IP`.
 
 ## CI/CD pipeline
 
@@ -104,7 +153,12 @@ The workflow is in `.github/workflows/ci-cd.yml` and has 3 jobs. Each job starts
 
 ### Build and test
 
-_To be completed in #9._
+1. Builds the Docker image from `app/`.
+2. Starts a container from this image.
+3. Opens `/health` and checks that the status is `200`.
+4. Opens the page and checks that it shows our names.
+
+If one of these steps fails, the job fails and the next jobs do not start. A broken image never reaches ACR.
 
 ### Push to ACR
 
@@ -125,6 +179,10 @@ The deploy job uses the `production` environment, which has a required reviewer.
 3. Runs `kubectl apply -f k8s/`.
 4. Waits until the 3 new pods are ready. If they do not start, the job fails.
 5. Opens the public IP to check the website, then shows the address in the run summary.
+
+![The full GitHub Actions workflow finished successfully](screenshots/06-github-actions-success.png)
+
+![The website open in the browser with our names](screenshots/05-app-in-browser.png)
 
 ### Authentication and GitHub Secrets
 
@@ -179,4 +237,12 @@ terraform destroy
 
 ### App, Kubernetes and final deployment
 
-_To be completed in #9._
+1. Wrote the web page with our names, the `/health` endpoint and the Dockerfile.
+2. Built the image and checked the page and `/health` in a local container.
+3. Wrote the Deployment with 3 replicas and 2 probes, and the LoadBalancer Service.
+4. Tested both files on a local Kubernetes cluster: 3 pods ready and the page open through the Service.
+5. Wrote the build and test job. We also tested a broken copy of the app to be sure that the checks fail.
+6. Opened a pull request and waited until the build and test job was green.
+7. Started the cluster again and merged the pull request to `main`. The workflow tested the final image and pushed it to ACR.
+8. Approved the deployment in the `production` environment. AKS replaced the old pods with 3 new ones.
+9. Opened the public IP: the page shows our names and `/health` returns the status `200`.
