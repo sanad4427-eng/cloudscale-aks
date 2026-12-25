@@ -3,7 +3,9 @@ kind: Service
 metadata:
   name: cloudscale-service
 spec:
+  # Azure gives this service a public IP
   type: LoadBalancer
+  # Sends the visitors to the pods with this label
   selector:
     app: cloudscale-app
   ports:
