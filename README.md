@@ -180,6 +180,10 @@ The deploy job uses the `production` environment, which has a required reviewer.
 4. Waits until the 3 new pods are ready. If they do not start, the job fails.
 5. Opens the public IP to check the website, then shows the address in the run summary.
 
+![The full GitHub Actions workflow finished successfully](screenshots/06-github-actions-success.png)
+
+![The website open in the browser with our names](screenshots/05-app-in-browser.png)
+
 ### Authentication and GitHub Secrets
 
 | Secret | Purpose |
@@ -239,3 +243,6 @@ terraform destroy
 4. Tested both files on a local Kubernetes cluster: 3 pods ready and the page open through the Service.
 5. Wrote the build and test job. We also tested a broken copy of the app to be sure that the checks fail.
 6. Opened a pull request and waited until the build and test job was green.
+7. Started the cluster again and merged the pull request to `main`. The workflow tested the final image and pushed it to ACR.
+8. Approved the deployment in the `production` environment. AKS replaced the old pods with 3 new ones.
+9. Opened the public IP: the page shows our names and `/health` returns the status `200`.
