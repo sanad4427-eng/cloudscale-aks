@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: cloudscale-app
 spec:
+  # Kubernetes always keeps 3 copies of the app running
   replicas: 3
   selector:
     matchLabels:
@@ -18,12 +19,14 @@ spec:
           image: cloudscalesanadzubair.azurecr.io/cloudscale-app:latest
           ports:
             - containerPort: 80
+          # Ready? If not, the pod receives no visitors
           readinessProbe:
             httpGet:
               path: /health
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
+          # Still working? If not, Kubernetes restarts the container
           livenessProbe:
             httpGet:
               path: /health
